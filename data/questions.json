@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "updatedAt": "2026-11-28T05:20:00Z",
+  "version": 7,
+  "updatedAt": "2026-12-03T07:40:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2062,6 +2062,164 @@
       ],
       "explanation": "Spring 會把所有實作同一介面的 Bean 一次注入到 List 或 Map，這就是 Spring 版的策略模式，跟「介面有兩個 `@Service` 實作」那題相通。\n自己 `new` 的話，物件不歸 Spring 管理，裡面的依賴也不會被注入。\n只有兩三種、幾乎不會變時，用 if-else 或 switch 也可以，不必過度設計。",
       "difficulty": 2
+    },
+    {
+      "id": "db-sql-having-001",
+      "domain": "database",
+      "sourceTitle": "手寫 SQL：2026 年 11 月消費總額超過 10000 的使用者名字與總額，依總額排序",
+      "type": "single",
+      "stem": "要找出「11 月消費**總額**超過 10000」的使用者，下列哪個寫法正確？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`WHERE amount > 10000 GROUP BY user_id`"
+        },
+        {
+          "key": "B",
+          "text": "`GROUP BY user_id HAVING SUM(amount) > 10000`"
+        },
+        {
+          "key": "C",
+          "text": "`WHERE SUM(amount) > 10000 GROUP BY user_id`"
+        },
+        {
+          "key": "D",
+          "text": "`GROUP BY user_id ORDER BY SUM(amount) > 10000`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "WHERE 篩的是**每一列**，在分組之前執行，所以 A 變成「只算單筆超過一萬的訂單」。\nHAVING 篩的是**分組後的結果**，總額條件要放這裡。\nWHERE 裡不能用 `SUM()` 這類聚合函數（C 會報錯）。\n執行順序：FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。",
+      "difficulty": 1
+    },
+    {
+      "id": "db-sql-having-002",
+      "domain": "database",
+      "sourceTitle": "手寫 SQL：2026 年 11 月消費總額超過 10000 的使用者名字與總額，依總額排序",
+      "type": "single",
+      "stem": "`created_at` 是 DATETIME，要撈出 2026 年 11 月整個月的訂單，最好的條件是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`created_at >= '2026-11-01' AND created_at <= '2026-11-30'`"
+        },
+        {
+          "key": "B",
+          "text": "`created_at >= '2026-11-01' AND created_at < '2026-12-01'`"
+        },
+        {
+          "key": "C",
+          "text": "`MONTH(created_at) = 11`"
+        },
+        {
+          "key": "D",
+          "text": "`created_at LIKE '2026-11%'`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "A 的 `'2026-11-30'` 會被當成 `11/30 00:00:00`，漏掉 11/30 當天的訂單。\nC、D 對欄位套函數或轉字串比對，會讓 `created_at` 的索引失效（C 也沒限定年份）。\n「大於等於起點、小於下一個起點」是處理日期區間最穩的寫法。",
+      "difficulty": 2
+    },
+    {
+      "id": "redis-lock-001",
+      "domain": "redis_mq",
+      "sourceTitle": "Redis 分散式鎖 setIfAbsent + delete 的程式有哪些問題、怎麼改",
+      "type": "multi",
+      "stem": "下面的分散式鎖有哪些問題？\n```java\nBoolean ok = redis.opsForValue()\n        .setIfAbsent(key, \"1\", Duration.ofSeconds(10));\nif (!ok) throw new BusinessException(\"BUSY\", \"請稍後再試\");\n\nstockDao.decrease(productId);\nredis.delete(key);\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "沒有 try/finally，扣庫存丟例外時鎖不會被釋放"
+        },
+        {
+          "key": "B",
+          "text": "value 固定是 \"1\"，可能刪掉別人拿到的鎖"
+        },
+        {
+          "key": "C",
+          "text": "`setIfAbsent` 不是原子操作"
+        },
+        {
+          "key": "D",
+          "text": "業務執行超過 10 秒時，鎖會先過期，別人就能進來"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "explanation": "`setIfAbsent` 帶過期時間是一個原子指令（`SET key value NX EX 10`），沒問題。\n誤刪情境：A 執行超過 10 秒鎖過期 → B 拿到鎖 → A 做完 `delete` 把 B 的鎖刪了 → C 又進來。\n修法：value 用 UUID、放 try/finally、用 Lua 腳本「比對 value 相同才刪」，或直接用 Redisson（watchdog 自動續期）。",
+      "difficulty": 2
+    },
+    {
+      "id": "redis-lock-002",
+      "domain": "redis_mq",
+      "sourceTitle": "Redis 分散式鎖 setIfAbsent + delete 的程式有哪些問題、怎麼改",
+      "type": "single",
+      "stem": "釋放 Redis 分散式鎖時，為什麼要用 Lua 腳本做「比對 value 相同才刪除」，而不是在 Java 裡先 `get` 比對、再 `delete`？",
+      "options": [
+        {
+          "key": "A",
+          "text": "Lua 執行比較快"
+        },
+        {
+          "key": "B",
+          "text": "`get` 和 `delete` 是兩個指令，中間鎖可能剛好過期又被別人拿走，就會誤刪；Lua 腳本在 Redis 裡是一次原子執行"
+        },
+        {
+          "key": "C",
+          "text": "Java 不能呼叫 `get`"
+        },
+        {
+          "key": "D",
+          "text": "Lua 可以自動延長鎖的時間"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "跟 `count++` 是同一類問題：「檢查」和「動作」分成兩步，中間就可能被插隊。\nLua 腳本在 Redis 裡會一次執行完，不會被其他指令插入。\n自動延長是 Redisson 的 watchdog 機制，不是 Lua 本身的功能。",
+      "difficulty": 3
+    },
+    {
+      "id": "ai-coding-answer-001",
+      "domain": "ai_applications",
+      "sourceTitle": "面試被問：工作會用 AI 寫程式嗎？用在哪？怎麼確保 AI 產生的程式碼是對的",
+      "type": "multi",
+      "stem": "面試官問「你怎麼確保 AI 產生的程式碼是對的」，下列哪些是好的回答內容？",
+      "options": [
+        {
+          "key": "A",
+          "text": "每一行都讀懂才採用，看不懂的就不用"
+        },
+        {
+          "key": "B",
+          "text": "自己補單元測試，特別是邊界與錯誤情境"
+        },
+        {
+          "key": "C",
+          "text": "讓 AI 直接連上正式資料庫幫忙處理問題"
+        },
+        {
+          "key": "D",
+          "text": "不把客戶個資、密碼、金鑰貼給 AI"
+        },
+        {
+          "key": "E",
+          "text": "AI 寫好後直接交給 QA 測試"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "explanation": "面試官想確認的是：**你是主導的人，AI 只是工具。**\nC 涉及正式資料與資安風險，E 等於把驗證責任丟給別人，這兩種說法都會讓人覺得你沒有掌控。\n好的結構：會用 → 用在哪 → 怎麼驗證 → 界線 → 一個實際例子。",
+      "difficulty": 1
     }
   ]
 }
