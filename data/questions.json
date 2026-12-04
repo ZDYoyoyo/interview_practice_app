@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updatedAt": "2026-12-04T13:10:00Z",
+  "version": 13,
+  "updatedAt": "2026-12-04T18:40:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2570,6 +2570,97 @@
       ],
       "explanation": "單元測試的 DAO 是假的，沒有真的 DB 鎖和唯一索引，測不出併發問題。\n整合測試連真的 DB：`CountDownLatch` 讓 10 條執行緒在同一個瞬間出發，結束後斷言餘額只少了一次、交易紀錄只有 1 筆。\n原則：**單元測試測邏輯分支，整合測試測 DB 層的保證。**",
       "difficulty": 2
+    },
+    {
+      "id": "deploy-rollback-001",
+      "domain": "linux_deploy",
+      "sourceTitle": "電商專案從 git push 到上線的 CI/CD 步驟、出問題怎麼回到上一版、機密放哪",
+      "type": "single",
+      "stem": "用 Docker 部署，新版上線後發現嚴重 bug，要能在幾秒內回到上一版。事前最重要的準備是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "每次都只用 `latest` 這個 tag"
+        },
+        {
+          "key": "B",
+          "text": "每版 image 都標上唯一的版本（例如 commit SHA）並保留在 registry，回滾時把 tag 改回上一版再重啟"
+        },
+        {
+          "key": "C",
+          "text": "回滾時在伺服器上重新 `git checkout` 舊版再重新建置"
+        },
+        {
+          "key": "D",
+          "text": "把資料庫也一起刪掉重建"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "只用 `latest` 的話，新版一推上去就把舊版蓋掉，不知道上一版是哪個。\n重新建置很慢，而且可能建出跟當初不一樣的東西。\n另外要注意 DB：用 Flyway 管 migration，並寫成向下相容（先加欄位、程式改完再刪舊欄位），不然程式回滾了，DB 結構卻對不上。",
+      "difficulty": 2
+    },
+    {
+      "id": "deploy-secrets-001",
+      "domain": "linux_deploy",
+      "sourceTitle": "電商專案從 git push 到上線的 CI/CD 步驟、出問題怎麼回到上一版、機密放哪",
+      "type": "multi",
+      "stem": "CI/CD 流程中，下列哪些放機密的方式是恰當的？",
+      "options": [
+        {
+          "key": "A",
+          "text": "registry 的 token、部署用的 SSH 私鑰放在 GitHub Secrets"
+        },
+        {
+          "key": "B",
+          "text": "DB 密碼寫在 `application-prod.yml` 並 commit 到 repo"
+        },
+        {
+          "key": "C",
+          "text": "伺服器上的 `.env` 檔放 DB 密碼，權限設 600 且不進 git"
+        },
+        {
+          "key": "D",
+          "text": "把 DB 密碼寫進 Dockerfile 的 `ENV`，打包進 image"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ],
+      "explanation": "GitHub Secrets 只在 CI 執行時用得到；服務在伺服器上跑的時候，需要的密碼要放在伺服器端（`.env`、Docker secrets 或雲端密鑰管理），Spring 用 `${DB_PASSWORD}` 讀取。\n寫進 image 的話，任何拿到 image 的人都能用 `docker history` 或進容器看到。",
+      "difficulty": 2
+    },
+    {
+      "id": "test-mockito-flow-001",
+      "domain": "testing_git",
+      "sourceTitle": "錢包扣款 WalletService.debit 要寫哪些測試案例、JUnit + Mockito 怎麼寫、併發重送只扣一次怎麼測",
+      "type": "single",
+      "stem": "下面的測試中，`@Mock` 和 `@InjectMocks` 各做了什麼？\n```java\n@Mock WalletDao walletDao;\n@InjectMocks WalletService walletService;\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "兩個都是假物件"
+        },
+        {
+          "key": "B",
+          "text": "`@Mock` 建立假的 `WalletDao`；`@InjectMocks` 建立真的 `WalletService`，並把假的 DAO 注入進去"
+        },
+        {
+          "key": "C",
+          "text": "`@Mock` 會連到真的 DB"
+        },
+        {
+          "key": "D",
+          "text": "`@InjectMocks` 會啟動整個 Spring 容器"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "被測試的 Service 是真的，它依賴的 DAO 換成假的。假物件的方法預設什麼都不做，回傳預設值（物件是 null、數字是 0、Optional 是空的），要用 `when(...).thenReturn(...)` 寫好劇本。\n測完用 `assert` 檢查 Service 的結果，用 `verify` 檢查 Service 有沒有呼叫 DAO。\n能注入成功，前提是 Service 用建構子注入 DAO，而不是自己 `new`。",
+      "difficulty": 1
     }
   ]
 }
