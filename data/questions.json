@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "updatedAt": "2026-12-04T12:40:00Z",
+  "version": 12,
+  "updatedAt": "2026-12-04T13:10:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2509,6 +2509,66 @@
         "B"
       ],
       "explanation": "這叫**冪等重放**：同一個請求不管送幾次，回應都一樣。\n回錯誤的話，供應商會以為沒扣到，可能接著送取消或讓玩家重下，帳就亂了。\n但如果同一個交易編號、**金額或玩家卻不同**，就要回錯誤。\n靠 `UNIQUE(provider_code, provider_tx_id)` 保證兩個重送同時進來時，只有一筆寫得進去。",
+      "difficulty": 2
+    },
+    {
+      "id": "test-wallet-001",
+      "domain": "testing_git",
+      "sourceTitle": "錢包扣款 WalletService.debit 要寫哪些測試案例、JUnit + Mockito 怎麼寫、併發重送只扣一次怎麼測",
+      "type": "single",
+      "stem": "想驗證「供應商重送同一筆扣款時，不會再扣一次」，用 Mockito 的單元測試要怎麼確認？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`verify(walletDao, never()).deduct(any(), any())`"
+        },
+        {
+          "key": "B",
+          "text": "`assertEquals(null, result)`"
+        },
+        {
+          "key": "C",
+          "text": "`when(walletDao.deduct(any(), any())).thenThrow(...)`"
+        },
+        {
+          "key": "D",
+          "text": "不需要驗證，看 log 就好"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "先用 `when(walletTxDao.find(...)).thenReturn(已存在的紀錄)` 安排「這筆處理過了」的情境，執行 `debit` 後：\n- `assertEquals` 檢查回傳的是原本的結果\n- `verify(walletDao, never()).deduct(...)` 確認**完全沒有**再呼叫扣款\n`verify` 用來驗證「某個方法有沒有被呼叫、呼叫幾次」。",
+      "difficulty": 2
+    },
+    {
+      "id": "test-wallet-002",
+      "domain": "testing_git",
+      "sourceTitle": "錢包扣款 WalletService.debit 要寫哪些測試案例、JUnit + Mockito 怎麼寫、併發重送只扣一次怎麼測",
+      "type": "single",
+      "stem": "「10 個相同交易編號的扣款同時送進來，只會扣一次」這件事，該用哪種測試驗證？",
+      "options": [
+        {
+          "key": "A",
+          "text": "用 Mockito 的單元測試，mock 掉 DAO"
+        },
+        {
+          "key": "B",
+          "text": "整合測試：`@SpringBootTest` + Testcontainers 起真的 DB，用多條執行緒加 `CountDownLatch` 同時送出"
+        },
+        {
+          "key": "C",
+          "text": "手動在 Postman 連點 10 下"
+        },
+        {
+          "key": "D",
+          "text": "不用測，有唯一索引就一定對"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "單元測試的 DAO 是假的，沒有真的 DB 鎖和唯一索引，測不出併發問題。\n整合測試連真的 DB：`CountDownLatch` 讓 10 條執行緒在同一個瞬間出發，結束後斷言餘額只少了一次、交易紀錄只有 1 筆。\n原則：**單元測試測邏輯分支，整合測試測 DB 層的保證。**",
       "difficulty": 2
     }
   ]
