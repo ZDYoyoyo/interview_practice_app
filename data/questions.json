@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "updatedAt": "2026-12-04T09:50:00Z",
+  "version": 11,
+  "updatedAt": "2026-12-04T12:40:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2450,6 +2450,66 @@
       ],
       "explanation": "「先查再寫」跟 `count++` 是同一類問題：檢查和動作分成兩步，中間會被插隊。\n唯一索引由 DB 保證，是最後一道防線，跟獎勵系統用唯一索引防重複發獎、金流 callback 冪等是同一招。",
       "difficulty": 1
+    },
+    {
+      "id": "dist-wallet-debit-001",
+      "domain": "distributed",
+      "sourceTitle": "單一錢包（seamless）扣款 API：資料表設計、同一筆不扣兩次、餘額不為負、回應斷線後重送怎麼回",
+      "type": "single",
+      "stem": "單一錢包的扣款 API，要保證「餘額不會變成負數」，下列哪個寫法最可靠？",
+      "options": [
+        {
+          "key": "A",
+          "text": "先 `SELECT balance`，在 Java 判斷夠不夠，再 `UPDATE balance = 新值`"
+        },
+        {
+          "key": "B",
+          "text": "`UPDATE wallet SET balance = balance - ? WHERE user_id = ? AND balance >= ?`，影響 0 筆就回餘額不足"
+        },
+        {
+          "key": "C",
+          "text": "把餘額放在 Redis，用 `GET` 再 `SET`"
+        },
+        {
+          "key": "D",
+          "text": "在 Java 方法上加 `synchronized`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "A 和 C 都是「先查再改」，兩筆同時扣款會都看到夠用，最後扣成負數。\nD 只管得到單一 JVM，多台機器沒用。\nB 把檢查和扣減放在同一條 SQL，DB 會鎖住這一列，是原子的。金額要用 `DECIMAL` / `BigDecimal`，不要用 `double`。",
+      "difficulty": 2
+    },
+    {
+      "id": "dist-wallet-debit-002",
+      "domain": "distributed",
+      "sourceTitle": "單一錢包（seamless）扣款 API：資料表設計、同一筆不扣兩次、餘額不為負、回應斷線後重送怎麼回",
+      "type": "single",
+      "stem": "供應商用同一個交易編號重送扣款請求，查到這筆已經扣款成功了。我們應該回什麼？",
+      "options": [
+        {
+          "key": "A",
+          "text": "回錯誤「重複的交易」"
+        },
+        {
+          "key": "B",
+          "text": "回成功，並帶上當初這筆的結果與目前餘額"
+        },
+        {
+          "key": "C",
+          "text": "再扣一次"
+        },
+        {
+          "key": "D",
+          "text": "不回應，讓供應商逾時"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "這叫**冪等重放**：同一個請求不管送幾次，回應都一樣。\n回錯誤的話，供應商會以為沒扣到，可能接著送取消或讓玩家重下，帳就亂了。\n但如果同一個交易編號、**金額或玩家卻不同**，就要回錯誤。\n靠 `UNIQUE(provider_code, provider_tx_id)` 保證兩個重送同時進來時，只有一筆寫得進去。",
+      "difficulty": 2
     }
   ]
 }
