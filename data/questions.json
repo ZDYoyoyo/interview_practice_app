@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "updatedAt": "2026-12-04T08:10:00Z",
+  "version": 9,
+  "updatedAt": "2026-12-04T08:50:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2292,6 +2292,98 @@
       ],
       "explanation": "- 冪等寫入讓重拉同一筆不會變成兩筆，跟獎勵系統用唯一索引防重複發獎是同一招。\n- 多台機器各自跑會重複呼叫，要用 ShedLock 或分散式鎖讓同一時間只有一台執行。\n- 全量重拉浪費資源，也可能撞到供應商的限流。",
       "difficulty": 2
+    },
+    {
+      "id": "net-websocket-001",
+      "domain": "network_os",
+      "sourceTitle": "遊戲即時通知：HTTP 輪詢的問題、WebSocket 與 HTTP 的差別、伺服器怎麼知道玩家斷線（心跳）",
+      "type": "multi",
+      "stem": "關於 WebSocket，下列哪些敘述正確？",
+      "options": [
+        {
+          "key": "A",
+          "text": "一開始先用 HTTP 請求帶 `Upgrade` 標頭，伺服器回 101 後才切換成 WebSocket"
+        },
+        {
+          "key": "B",
+          "text": "建立後是雙向的，伺服器可以主動推送訊息給用戶端"
+        },
+        {
+          "key": "C",
+          "text": "每次推送都要重新做一次 TCP 三次握手"
+        },
+        {
+          "key": "D",
+          "text": "部署多台伺服器時，要推給某個玩家，可能得透過 Redis Pub/Sub 或 MQ 轉送到持有他連線的那台"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "explanation": "WebSocket 建立後同一條 TCP 連線會一直開著，不用每次重新握手，訊息標頭也很小。\n代價是連線**有狀態**：玩家只連在其中一台，多台伺服器時要靠 Pub/Sub 把訊息廣播出去，再由持有連線的那台送出。",
+      "difficulty": 2
+    },
+    {
+      "id": "net-heartbeat-001",
+      "domain": "network_os",
+      "sourceTitle": "遊戲即時通知：HTTP 輪詢的問題、WebSocket 與 HTTP 的差別、伺服器怎麼知道玩家斷線（心跳）",
+      "type": "single",
+      "stem": "玩家的手機突然失去訊號，伺服器上的 WebSocket 連線通常會怎樣？伺服器該怎麼發現他已經斷線？",
+      "options": [
+        {
+          "key": "A",
+          "text": "伺服器會立刻收到 close 事件，不需要額外處理"
+        },
+        {
+          "key": "B",
+          "text": "伺服器通常收不到任何通知，連線看起來還活著；要靠心跳（ping/pong）加逾時判斷"
+        },
+        {
+          "key": "C",
+          "text": "等 TCP keepalive 偵測就好，預設幾秒內就會發現"
+        },
+        {
+          "key": "D",
+          "text": "只能等玩家重新登入時才知道"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "突然斷訊時封包根本送不出來，連線變成「半開」狀態。TCP keepalive 預設要約兩小時才偵測，太慢。\n應用層心跳：用戶端每 15～30 秒送 ping，伺服器記錄最後活動時間，超過 2～3 個週期沒收到就判定斷線，清除線上狀態。用戶端也靠心跳發現斷線，再自動重連。",
+      "difficulty": 2
+    },
+    {
+      "id": "jvm-vendor-sync-003",
+      "domain": "java_concurrency_jvm",
+      "sourceTitle": "每 5 分鐘向 30 家遊戲供應商拉紀錄，怎麼用多執行緒處理、執行緒池怎麼設定、一家慢或掛掉怎麼不拖累其他家",
+      "type": "single",
+      "stem": "排程向供應商拉資料再寫進 DB，下列哪個寫法最容易把 DB 連線池耗盡？",
+      "options": [
+        {
+          "key": "A",
+          "text": "拉完資料後，再開一個短交易批次寫入"
+        },
+        {
+          "key": "B",
+          "text": "把「呼叫外部 API」和「寫入 DB」整段包在同一個 `@Transactional` 方法裡"
+        },
+        {
+          "key": "C",
+          "text": "寫入時用唯一索引做冪等"
+        },
+        {
+          "key": "D",
+          "text": "執行緒數設得比 DB 連線池小"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "整段包在交易裡，等 HTTP 回應的那幾秒，DB 連線和交易都被佔著。供應商一慢，連線池就被排程吃光，連一般 API 都拿不到連線。\n原則：交易越短越好，**不要在交易裡呼叫外部服務**。\nDB 連線池的經驗公式是「**DB 伺服器**核心數 × 2 + 有效磁碟數」，而且是所有應用程式機器的總和，開更多反而會讓 DB 更慢。",
+      "difficulty": 3
     }
   ]
 }
