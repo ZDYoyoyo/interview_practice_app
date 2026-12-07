@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "updatedAt": "2026-12-04T18:40:00Z",
+  "version": 14,
+  "updatedAt": "2026-12-07T10:20:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2660,6 +2660,222 @@
         "B"
       ],
       "explanation": "被測試的 Service 是真的，它依賴的 DAO 換成假的。假物件的方法預設什麼都不做，回傳預設值（物件是 null、數字是 0、Optional 是空的），要用 `when(...).thenReturn(...)` 寫好劇本。\n測完用 `assert` 檢查 Service 的結果，用 `verify` 檢查 Service 有沒有呼叫 DAO。\n能注入成功，前提是 Service 用建構子注入 DAO，而不是自己 `new`。",
+      "difficulty": 1
+    },
+    {
+      "id": "java-syntax-charcount-001",
+      "domain": "java_basics",
+      "sourceTitle": "手寫 Java：計算字串 hello world 每個字元出現次數（空白不算）",
+      "type": "multi",
+      "stem": "手寫 Java 時，下列哪些寫法是**正確**的？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`public static void main(String[] args)`"
+        },
+        {
+          "key": "B",
+          "text": "`String s = \"abc\"; char c = s[0];`"
+        },
+        {
+          "key": "C",
+          "text": "`Map<Character, Integer> map = new HashMap<>();`"
+        },
+        {
+          "key": "D",
+          "text": "`char c = s.charAt(0); if (c == ' ') { }`"
+        },
+        {
+          "key": "E",
+          "text": "`for (i = 0; i < s.length(); i++)`（`i` 沒有事先宣告）"
+        }
+      ],
+      "answer": [
+        "A",
+        "C",
+        "D"
+      ],
+      "explanation": "- 字串取字元要用 `charAt(i)`，不能用 `[ ]`（那是陣列的寫法）。\n- `for` 裡的 `i` 要寫型別：`for (int i = 0; ...)`。\n- `char` 用單引號 `' '`，`String` 用雙引號。\n- 字串長度是 `length()`（方法），陣列長度是 `length`（屬性）。",
+      "difficulty": 1
+    },
+    {
+      "id": "java-syntax-tree-001",
+      "domain": "java_basics",
+      "sourceTitle": "手寫 Java：輸入高度 n 印置中聖誕樹加高度 2 的樹幹，並寫出空白數與星號數公式",
+      "type": "single",
+      "stem": "印出 n 層置中的三角形樹，第 i 層（i 從 1 開始）的**星號數**是？\n```\n   *\n  ***\n *****\n*******\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "`i * i`"
+        },
+        {
+          "key": "B",
+          "text": "`2 * i - 1`"
+        },
+        {
+          "key": "C",
+          "text": "`2 ^ i - 1`"
+        },
+        {
+          "key": "D",
+          "text": "`n - i`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "星號數是 1, 3, 5, 7，每層多 2 → `2 * i - 1`；空白數是 `n - i`（3, 2, 1, 0）。\n樹幹放在中間：前面印 `n - 1` 個空白再印 `*`。\n注意：Java 的 `^` 是位元 XOR，不是次方；次方要用 `Math.pow`。",
+      "difficulty": 1
+    },
+    {
+      "id": "java-equals-write-001",
+      "domain": "java_basics",
+      "sourceTitle": "手寫 Product（Long id、String name）的 equals 與 hashCode：id 相同即相等，處理 null 與型別",
+      "type": "single",
+      "stem": "下面的 `equals` 寫法，放進 `HashSet` 時會有什麼問題？\n```java\npublic boolean equals(Product other) {\n    return id.equals(other.id);\n}\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "沒有問題"
+        },
+        {
+          "key": "B",
+          "text": "參數型別是 `Product` 不是 `Object`，這是**多載**不是覆寫，`HashSet` 不會呼叫它；而且 `id` 是 null 時會 NPE"
+        },
+        {
+          "key": "C",
+          "text": "只是少了 `@Override`，不影響執行"
+        },
+        {
+          "key": "D",
+          "text": "`equals` 不能回傳 `boolean`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "正確寫法四步：\n```java\n@Override\npublic boolean equals(Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n    Product other = (Product) o;\n    return id != null && id.equals(other.id);\n}\n```\n加上 `@Override`，寫錯簽名時編譯器會直接報錯。記得一起覆寫 `hashCode`：`return Objects.hashCode(id);`。",
+      "difficulty": 2
+    },
+    {
+      "id": "db-left-join-group-001",
+      "domain": "database",
+      "sourceTitle": "手寫 SQL：每位會員的訂單總金額（沒下單顯示 0）、找出從沒下過單的會員",
+      "type": "single",
+      "stem": "要列出每位會員的訂單總金額，沒下單的也要顯示 0。下列哪個寫法正確？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`... FROM members m LEFT JOIN orders o ON o.member_id = m.id GROUP BY o.member_id`"
+        },
+        {
+          "key": "B",
+          "text": "`... FROM members m LEFT JOIN orders o ON o.member_id = m.id GROUP BY m.id, m.name`"
+        },
+        {
+          "key": "C",
+          "text": "`... FROM members m JOIN orders o ON o.member_id = m.id GROUP BY m.id, m.name`"
+        },
+        {
+          "key": "D",
+          "text": "`... FROM orders o LEFT JOIN members m ON o.member_id = m.id GROUP BY m.id`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "沒下單的會員在 LEFT JOIN 後，`o.member_id` 是 NULL。用 A 的 `GROUP BY o.member_id`，會把所有沒下單的人併成同一組。\nC 是 INNER JOIN，沒下單的人直接消失。\nD 以 orders 為主表，同樣找不到沒下單的人。\nSELECT 寫 `COALESCE(SUM(o.amount), 0)`，NULL 才會變成 0。",
+      "difficulty": 2
+    },
+    {
+      "id": "db-not-exists-001",
+      "domain": "database",
+      "sourceTitle": "手寫 SQL：每位會員的訂單總金額（沒下單顯示 0）、找出從沒下過單的會員",
+      "type": "single",
+      "stem": "找出「從來沒下過單」的會員，下列哪個寫法最可靠？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`... GROUP BY m.id HAVING COALESCE(SUM(o.amount), 0) = 0`"
+        },
+        {
+          "key": "B",
+          "text": "`SELECT m.name FROM members m WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.member_id = m.id)`"
+        },
+        {
+          "key": "C",
+          "text": "`SELECT m.name FROM members m WHERE m.id NOT IN (SELECT member_id FROM orders)`，就算 `member_id` 可能是 NULL"
+        },
+        {
+          "key": "D",
+          "text": "`SELECT m.name FROM members m JOIN orders o ON o.member_id = m.id WHERE o.id IS NULL`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "- A：有下單但金額是 0 的會員也會被選進來。\n- C：子查詢只要有一個 NULL，`NOT IN` 就會整個回傳空結果。\n- D：INNER JOIN 不會產生 `o.id` 是 NULL 的列，永遠查不到。\n另一個正確寫法：`LEFT JOIN ... WHERE o.id IS NULL`。",
+      "difficulty": 2
+    },
+    {
+      "id": "dp-template-vs-strategy-001",
+      "domain": "design_patterns_oop",
+      "sourceTitle": "Strategy 與 Template Method 的差別、使用時機與 Spring 或專案中的例子",
+      "type": "single",
+      "stem": "`JdbcTemplate` 幫你處理拿連線、建立 Statement、處理例外、關閉資源，你只要提供 SQL 和 `RowMapper`。這最接近哪個設計模式？",
+      "options": [
+        {
+          "key": "A",
+          "text": "Strategy"
+        },
+        {
+          "key": "B",
+          "text": "Template Method"
+        },
+        {
+          "key": "C",
+          "text": "Singleton"
+        },
+        {
+          "key": "D",
+          "text": "Observer"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "Template Method：**流程骨架固定，只換其中幾步**。\nStrategy：**整個做法可以換**，定義介面、各自實作、執行時挑一個，例如付款方式、運送方式、`PasswordEncoder`。\n一句話：Template Method 固定流程換一步；Strategy 換掉整個做法。",
+      "difficulty": 1
+    },
+    {
+      "id": "deploy-maven-scope-001",
+      "domain": "linux_deploy",
+      "sourceTitle": "mvn package 會經過哪些生命週期階段；pom.xml 的 scope provided 是什麼、何時用",
+      "type": "single",
+      "stem": "把 war 部署到外部 Tomcat 時，`servlet-api` 的 dependency 通常設成哪個 scope？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`compile`"
+        },
+        {
+          "key": "B",
+          "text": "`provided`"
+        },
+        {
+          "key": "C",
+          "text": "`test`"
+        },
+        {
+          "key": "D",
+          "text": "`runtime`"
+        }
+      ],
+      "answer": [
+        "B"
+      ],
+      "explanation": "`provided`：編譯時需要，但**不打包進去**，因為 Tomcat 自己就有。\n- `compile`（預設）：編譯和執行都要，會打包。\n- `test`：只在測試時用，例如 JUnit、Mockito。\n- `runtime`：編譯不需要、執行時需要，例如 PostgreSQL 的 JDBC 驅動。\n`mvn package` 會依序跑 validate → compile → test → package。",
       "difficulty": 1
     }
   ]
