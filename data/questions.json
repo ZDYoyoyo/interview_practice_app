@@ -1,6 +1,6 @@
 {
-  "version": 15,
-  "updatedAt": "2026-12-09T09:30:00Z",
+  "version": 16,
+  "updatedAt": "2026-12-09T09:30:46Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -2880,7 +2880,7 @@
     },
     {
       "id": "reverse-string-charat",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：反轉字串 reverse(String s)，不能用 StringBuilder.reverse()，處理 null／空字串",
       "type": "single",
       "stem": "反轉字串時，要取出字串 s 第 k 個位置的字元，應該用哪個方法？",
@@ -2906,11 +2906,11 @@
         "A"
       ],
       "explanation": "charAt(k) 回傳第 k 個字元。indexOf 是反過來：給字元，回傳它出現的位置。String 沒有 get，也不能用 s[k] 這種陣列寫法。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "reverse-string-concat-complexity",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：反轉字串 reverse(String s)，不能用 StringBuilder.reverse()，處理 null／空字串",
       "type": "single",
       "stem": "在迴圈裡用 r = r + c 一個字元一個字元拼出長度 n 的字串，時間複雜度大約是？",
@@ -2936,11 +2936,11 @@
         "A"
       ],
       "explanation": "String 不可變，每次 + 都建立新字串並複製舊內容，總複製量 1+2+…+n，約 O(n²)。改用 StringBuilder.append 或 char[] 雙指標交換可降到 O(n)。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "is-prime-sqrt-bound",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：判斷質數 isPrime(int n)，處理 0、1、2、負數，迴圈跑到哪裡",
       "type": "single",
       "stem": "判斷 n 是否為質數時，迴圈只需檢查到 √n 的原因是？",
@@ -2966,11 +2966,11 @@
         "A"
       ],
       "explanation": "因數成對出現，例如 36 = 4×9 = 6×6，每對中至少一個 ≤ 6。時間複雜度 O(√n)。寫成 i <= n / i 可避免 i*i 溢位。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "is-prime-boundary",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：判斷質數 isPrime(int n)，處理 0、1、2、負數，迴圈跑到哪裡",
       "type": "multi",
       "stem": "關於 isPrime(int n) 的邊界值，哪些敘述正確？（多選）",
@@ -2998,11 +2998,11 @@
         "D"
       ],
       "explanation": "質數定義是大於 1、只能被 1 和自己整除的整數，所以 n < 2 都不是。2 是唯一的偶數質數。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "bubble-sort-array-length",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：氣泡排序 bubbleSort(int[] arr)，提早結束優化與時間複雜度",
       "type": "single",
       "stem": "int[] arr 要取得陣列長度，正確寫法是？",
@@ -3028,11 +3028,11 @@
         "A"
       ],
       "explanation": "陣列的長度是欄位 length，不加括號。String 是 length()，List／Map 是 size()。手寫時三者最容易混淆。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "bubble-sort-adjacent-best-case",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：氣泡排序 bubbleSort(int[] arr)，提早結束優化與時間複雜度",
       "type": "multi",
       "stem": "關於氣泡排序，哪些敘述正確？（多選）",
@@ -3060,11 +3060,11 @@
         "D"
       ],
       "explanation": "氣泡排序比相鄰元素，每輪把最大值推到後面，內層可寫 j < arr.length - 1 - i。最壞與平均 O(n²)，空間 O(1)，是穩定排序。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "diamond-row-formula",
-      "domain": "演算法",
+      "domain": "algorithms",
       "sourceTitle": "手寫：菱形（輸入 n，上半部 n 層），完整程式含 Scanner，說明每行空白與星號數",
       "type": "single",
       "stem": "印出上半部 n 層的菱形，上半部第 i 行（i 從 1 開始）的空白數與星號數是？",
@@ -3090,11 +3090,11 @@
         "A"
       ],
       "explanation": "以 n = 3 為例：第 1 行 2 個空白 1 顆星，第 3 行 0 個空白 5 顆星。下半部 i 從 n-1 遞減到 1 套同樣公式，全部共 2n-1 行。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "java-scanner-read-int",
-      "domain": "Java基礎",
+      "domain": "java_basics",
       "sourceTitle": "手寫：菱形（輸入 n，上半部 n 層），完整程式含 Scanner，說明每行空白與星號數",
       "type": "single",
       "stem": "從鍵盤讀取一個整數，正確的寫法是？",
@@ -3120,11 +3120,11 @@
         "A"
       ],
       "explanation": "Scanner 建構時要傳入輸入來源 System.in，讀整數用 nextInt()。檔案最上方還要 import java.util.Scanner;。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "k8s-liveness-vs-readiness",
-      "domain": "Linux與部署",
+      "domain": "linux_deploy",
       "sourceTitle": "K8s：Pod／Deployment／Service 職責；liveness vs readiness probe；新版有 bug 怎麼回滾",
       "type": "single",
       "stem": "K8s 的 readiness probe 檢查失敗時，會發生什麼事？",
@@ -3150,11 +3150,11 @@
         "A"
       ],
       "explanation": "readiness 問「能接流量嗎」，失敗只是暫停接流量；liveness 問「還活著嗎」，失敗才會重啟容器。Spring Boot Actuator 提供 /actuator/health/liveness 與 /readiness。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "k8s-pod-deployment-service",
-      "domain": "Linux與部署",
+      "domain": "linux_deploy",
       "sourceTitle": "K8s：Pod／Deployment／Service 職責；liveness vs readiness probe；新版有 bug 怎麼回滾",
       "type": "multi",
       "stem": "關於 Pod、Deployment、Service，哪些敘述正確？（多選）",
@@ -3182,11 +3182,11 @@
         "C"
       ],
       "explanation": "重建 Pod 是 Deployment（透過 ReplicaSet）的工作。類比傳統架構：Pod 像一台 Tomcat，Deployment 像維持台數的人，Service 像 Nginx upstream。新版有問題可用 kubectl rollout undo 回到上一版。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "template-method-implementation",
-      "domain": "設計模式與OOP",
+      "domain": "design_patterns_oop",
       "sourceTitle": "Strategy 與 Template Method 的差別、使用時機與 Spring 或專案中的例子",
       "type": "single",
       "stem": "Template Method 模式通常怎麼實作？",
@@ -3212,11 +3212,11 @@
         "A"
       ],
       "explanation": "Template Method 靠繼承：流程骨架固定在父類別，只換部分步驟。Strategy 靠組合：整個演算法透過介面替換。clone() 是 Prototype，代理是 Proxy。",
-      "difficulty": "medium"
+      "difficulty": 2
     },
     {
       "id": "maven-lifecycle-order",
-      "domain": "Linux與部署",
+      "domain": "linux_deploy",
       "sourceTitle": "mvn package 會經過哪些生命週期階段；pom.xml 的 scope provided 是什麼、何時用",
       "type": "single",
       "stem": "執行 mvn package 時，以下階段的執行順序是？",
@@ -3242,11 +3242,11 @@
         "A"
       ],
       "explanation": "後面的階段會先跑完前面所有階段，所以 package 前一定會先 compile 再 test。產出的 jar 或 war 放在 target 資料夾。install 在 package 之後，會放進本機 ~/.m2。",
-      "difficulty": "easy"
+      "difficulty": 1
     },
     {
       "id": "maven-scope-provided",
-      "domain": "Linux與部署",
+      "domain": "linux_deploy",
       "sourceTitle": "mvn package 會經過哪些生命週期階段；pom.xml 的 scope provided 是什麼、何時用",
       "type": "single",
       "stem": "pom.xml 中 <scope>provided</scope> 的意思是？",
@@ -3272,7 +3272,7 @@
         "A"
       ],
       "explanation": "compile（預設）會打包；test 只給測試用；runtime 是編譯不需要、執行需要（如 PostgreSQL 驅動）；provided 是執行環境會提供。環境變數注入是 Spring 設定的 ${DB_PASSWORD}，跟 scope 無關。",
-      "difficulty": "medium"
+      "difficulty": 2
     }
   ]
 }
