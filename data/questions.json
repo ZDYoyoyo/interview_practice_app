@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "updatedAt": "2026-12-09T09:30:46Z",
+  "version": 17,
+  "updatedAt": "2027-01-01T15:30:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -3272,6 +3272,309 @@
         "A"
       ],
       "explanation": "compile（預設）會打包；test 只給測試用；runtime 是編譯不需要、執行需要（如 PostgreSQL 驅動）；provided 是執行環境會提供。環境變數注入是 Spring 設定的 ${DB_PASSWORD}，跟 scope 無關。",
+      "difficulty": 2
+    },
+    {
+      "id": "reentrantlock-vs-synchronized",
+      "domain": "java_concurrency_jvm",
+      "sourceTitle": "synchronized 與 ReentrantLock 的差別；什麼情況要用 ReentrantLock（tryLock、可中斷、公平鎖、Condition）",
+      "type": "multi",
+      "stem": "哪些是 `ReentrantLock` 有、但 `synchronized` 沒有的能力？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "`tryLock(timeout)`：等一段時間拿不到鎖就放棄"
+        },
+        {
+          "key": "B",
+          "text": "等待鎖時可以被中斷（`lockInterruptibly`）"
+        },
+        {
+          "key": "C",
+          "text": "可以建立公平鎖"
+        },
+        {
+          "key": "D",
+          "text": "可重入：同一條執行緒可以再次取得自己持有的鎖"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "explanation": "兩者都是可重入鎖，所以 D 不是差異。`ReentrantLock` 的 `unlock()` 一定要寫在 `finally`；沒有特殊需求時用 `synchronized` 就好。",
+      "difficulty": 2
+    },
+    {
+      "id": "reentrantlock-unlock-finally",
+      "domain": "java_concurrency_jvm",
+      "sourceTitle": "synchronized 與 ReentrantLock 的差別；什麼情況要用 ReentrantLock（tryLock、可中斷、公平鎖、Condition）",
+      "type": "single",
+      "stem": "使用 `ReentrantLock` 時，`unlock()` 應該放在哪裡？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`finally` 區塊，確保例外時也會釋放鎖"
+        },
+        {
+          "key": "B",
+          "text": "`try` 區塊的最後一行"
+        },
+        {
+          "key": "C",
+          "text": "`catch` 區塊"
+        },
+        {
+          "key": "D",
+          "text": "不用呼叫，離開方法會自動釋放"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "`ReentrantLock` 不會自動釋放。若 `unlock()` 放在 `try` 最後一行，中間拋例外就永遠不釋放，其他執行緒會一直卡住。`synchronized` 才會自動釋放。",
+      "difficulty": 1
+    },
+    {
+      "id": "redis-zset-leaderboard",
+      "domain": "redis_mq",
+      "sourceTitle": "用 Redis 做遊戲排行榜：用哪種資料結構、加分／查前 10 名／查自己名次怎麼做、同分怎麼排",
+      "type": "single",
+      "stem": "用 Redis 做即時排行榜，最適合的資料結構是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "ZSet（有序集合），score 存分數"
+        },
+        {
+          "key": "B",
+          "text": "List，每次加分後重新排序"
+        },
+        {
+          "key": "C",
+          "text": "String，把整個排行榜存成 JSON"
+        },
+        {
+          "key": "D",
+          "text": "Hash，key 是玩家、value 是分數"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "ZSet 依 score 自動排序，增改查都是 O(log n)。加分用 `ZINCRBY`，前 10 名用 `ZREVRANGE key 0 9 WITHSCORES`，自己的名次用 `ZREVRANK`（從 0 開始，顯示時要 +1）。",
+      "difficulty": 1
+    },
+    {
+      "id": "redis-zset-tie-break",
+      "domain": "redis_mq",
+      "sourceTitle": "用 Redis 做遊戲排行榜：用哪種資料結構、加分／查前 10 名／查自己名次怎麼做、同分怎麼排",
+      "type": "single",
+      "stem": "排行榜同分時想讓「先達到的人」排前面，常見做法是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "把分數和時間組合成一個 score，例如「分數 × 10^10 + (極大值 − 達成時間)」"
+        },
+        {
+          "key": "B",
+          "text": "Redis 同分時會自動依加入時間排序"
+        },
+        {
+          "key": "C",
+          "text": "改用 List 儲存"
+        },
+        {
+          "key": "D",
+          "text": "把同分的玩家放進另一個 key"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "ZSet 同分時是依 member 的字典順序排，不是依時間。把時間編進 score，時間越早加的值越大，就會排在前面。",
+      "difficulty": 3
+    },
+    {
+      "id": "explain-type-all",
+      "domain": "database",
+      "sourceTitle": "EXPLAIN 執行計畫要看哪些欄位（type、key、rows、Extra），怎麼判斷查詢有沒有走索引",
+      "type": "single",
+      "stem": "MySQL 的 `EXPLAIN` 結果中，`type = ALL`、`key = NULL` 代表什麼？",
+      "options": [
+        {
+          "key": "A",
+          "text": "全表掃描，沒有用到索引"
+        },
+        {
+          "key": "B",
+          "text": "用主鍵查到唯一一筆"
+        },
+        {
+          "key": "C",
+          "text": "使用了覆蓋索引"
+        },
+        {
+          "key": "D",
+          "text": "查詢語法錯誤"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "`type` 由好到差大致是 const、eq_ref、ref、range、index、ALL。`key` 是實際用到的索引，NULL 表示沒用到。PostgreSQL 對應的是 `Seq Scan`。",
+      "difficulty": 1
+    },
+    {
+      "id": "explain-extra-fields",
+      "domain": "database",
+      "sourceTitle": "EXPLAIN 執行計畫要看哪些欄位（type、key、rows、Extra），怎麼判斷查詢有沒有走索引",
+      "type": "multi",
+      "stem": "`EXPLAIN` 的 `Extra` 欄位出現哪些值，通常代表需要優化？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "Using filesort"
+        },
+        {
+          "key": "B",
+          "text": "Using temporary"
+        },
+        {
+          "key": "C",
+          "text": "Using index"
+        }
+      ],
+      "answer": [
+        "A",
+        "B"
+      ],
+      "explanation": "Using filesort 是查詢後額外排序，Using temporary 是用了臨時表，兩者資料量大時很慢。Using index 是覆蓋索引，不用回表，是好事。",
+      "difficulty": 2
+    },
+    {
+      "id": "jwt-payload-not-encrypted",
+      "domain": "security",
+      "sourceTitle": "JWT 由哪三部分組成、為什麼不能放密碼等敏感資料、登出或被盜用時怎麼讓 token 失效",
+      "type": "single",
+      "stem": "為什麼 JWT 的 Payload 不能放密碼？",
+      "options": [
+        {
+          "key": "A",
+          "text": "Payload 只是 Base64URL 編碼，任何人拿到 token 都能解開看"
+        },
+        {
+          "key": "B",
+          "text": "Payload 長度有限，放不下密碼"
+        },
+        {
+          "key": "C",
+          "text": "放了之後簽章會失效"
+        },
+        {
+          "key": "D",
+          "text": "伺服器無法讀取 Payload"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "JWT 是 Header.Payload.Signature。簽章只保證內容沒被竄改，不會加密內容。所以 Payload 只放使用者 id、角色、到期時間這類不敏感的資料。",
+      "difficulty": 1
+    },
+    {
+      "id": "jwt-revoke-strategies",
+      "domain": "security",
+      "sourceTitle": "JWT 由哪三部分組成、為什麼不能放密碼等敏感資料、登出或被盜用時怎麼讓 token 失效",
+      "type": "multi",
+      "stem": "JWT 是無狀態的，使用者登出或 token 被盜時，哪些做法可以讓它提早失效？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "access token 設短效期，搭配可撤銷的 refresh token"
+        },
+        {
+          "key": "B",
+          "text": "把 token 的 jti 放進 Redis 黑名單，TTL 設到原本的到期時間"
+        },
+        {
+          "key": "C",
+          "text": "使用者資料加 token_version，改密碼時 +1，驗證時比對"
+        },
+        {
+          "key": "D",
+          "text": "前端把 token 刪掉，伺服器就會拒絕這個 token"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "explanation": "前端刪除 token 只是自己不用，被盜走的那份在到期前伺服器仍會接受。要讓伺服器拒絕，一定要有可查的狀態（黑名單、版本號）或縮短效期。",
+      "difficulty": 2
+    },
+    {
+      "id": "float-point-precision",
+      "domain": "cs_fundamentals",
+      "sourceTitle": "為什麼 0.1 + 0.2 != 0.3；金額為什麼要用 BigDecimal，new BigDecimal(0.1) 有什麼陷阱",
+      "type": "single",
+      "stem": "Java 中 `0.1 + 0.2 == 0.3` 的結果是 false，原因是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "double 是二進位浮點數，0.1 在二進位是無限循環小數，只能存近似值"
+        },
+        {
+          "key": "B",
+          "text": "Java 的 + 運算子對小數有 bug"
+        },
+        {
+          "key": "C",
+          "text": "double 只能存整數"
+        },
+        {
+          "key": "D",
+          "text": "要用 equals 比較才會是 true"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "就像 1/3 在十進位寫不完，0.1 在二進位也寫不完。實際結果是 0.30000000000000004。金額要用 BigDecimal，或以「分」為單位存 long。",
+      "difficulty": 1
+    },
+    {
+      "id": "bigdecimal-pitfalls",
+      "domain": "cs_fundamentals",
+      "sourceTitle": "為什麼 0.1 + 0.2 != 0.3；金額為什麼要用 BigDecimal，new BigDecimal(0.1) 有什麼陷阱",
+      "type": "multi",
+      "stem": "關於 BigDecimal，哪些敘述正確？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "應該用 `new BigDecimal(\"0.1\")` 或 `BigDecimal.valueOf(0.1)`，而不是 `new BigDecimal(0.1)`"
+        },
+        {
+          "key": "B",
+          "text": "比較大小要用 `compareTo`，因為 `equals` 會連 scale 一起比"
+        },
+        {
+          "key": "C",
+          "text": "除法除不盡又沒指定 scale 和 RoundingMode，會丟 ArithmeticException"
+        },
+        {
+          "key": "D",
+          "text": "資料庫存金額用 FLOAT 就夠精確"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "explanation": "`new BigDecimal(0.1)` 會把 double 的誤差一起帶進來。`new BigDecimal(\"1.0\").equals(new BigDecimal(\"1.00\"))` 是 false。資料庫應該用 DECIMAL 或 NUMERIC(12,2)。",
       "difficulty": 2
     }
   ]
