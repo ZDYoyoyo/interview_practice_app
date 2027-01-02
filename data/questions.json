@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "updatedAt": "2027-01-01T15:30:00Z",
+  "version": 18,
+  "updatedAt": "2027-01-02T04:10:00Z",
   "questions": [
     {
       "id": "redis-cache-trio-001",
@@ -3575,6 +3575,314 @@
         "C"
       ],
       "explanation": "`new BigDecimal(0.1)` 會把 double 的誤差一起帶進來。`new BigDecimal(\"1.0\").equals(new BigDecimal(\"1.00\"))` 是 false。資料庫應該用 DECIMAL 或 NUMERIC(12,2)。",
+      "difficulty": 2
+    },
+    {
+      "id": "string-builder-buffer-diff",
+      "domain": "java_basics",
+      "sourceTitle": "String、StringBuilder、StringBuffer 的差別；為什麼 String 不可變；迴圈裡拼字串該用哪個",
+      "type": "single",
+      "stem": "關於 `String`、`StringBuilder`、`StringBuffer`，哪個敘述正確？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`StringBuffer` 的方法有加 `synchronized`，執行緒安全但較慢；`StringBuilder` 不是執行緒安全但較快"
+        },
+        {
+          "key": "B",
+          "text": "`StringBuilder` 是執行緒安全的，`StringBuffer` 不是"
+        },
+        {
+          "key": "C",
+          "text": "`String` 是可變的，呼叫 `concat` 會修改原本的字串"
+        },
+        {
+          "key": "D",
+          "text": "三者效能完全相同"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "`String` 不可變，每次 `+` 都會產生新物件。方法內的區域變數拼接用 `StringBuilder` 就好，因為不會被多條執行緒共用。",
+      "difficulty": 1
+    },
+    {
+      "id": "string-immutable-benefits",
+      "domain": "java_basics",
+      "sourceTitle": "String、StringBuilder、StringBuffer 的差別；為什麼 String 不可變；迴圈裡拼字串該用哪個",
+      "type": "multi",
+      "stem": "`String` 設計成不可變，帶來哪些好處？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "相同內容可以放進字串常量池共用"
+        },
+        {
+          "key": "B",
+          "text": "當 `HashMap` 的 key 很安全，hashCode 可以快取"
+        },
+        {
+          "key": "C",
+          "text": "天生執行緒安全"
+        },
+        {
+          "key": "D",
+          "text": "在迴圈裡用 `+` 拼接大量字串會比 `StringBuilder` 快"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "explanation": "D 相反：不可變代表每次 `+` 都要複製一份新字串，迴圈拼接應該用 `StringBuilder`。",
+      "difficulty": 2
+    },
+    {
+      "id": "spring-postconstruct-timing",
+      "domain": "spring",
+      "sourceTitle": "Spring Bean 的生命週期；@PostConstruct、@PreDestroy 什麼時候執行；常用 annotation 有哪些",
+      "type": "single",
+      "stem": "`@PostConstruct` 標註的方法在什麼時候執行？",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bean 建立完成、依賴注入完成之後"
+        },
+        {
+          "key": "B",
+          "text": "呼叫建構子之前"
+        },
+        {
+          "key": "C",
+          "text": "每次有 HTTP 請求進來時"
+        },
+        {
+          "key": "D",
+          "text": "Spring 容器關閉時"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "順序是：建構子 → 依賴注入 → `@PostConstruct` → 可以使用 → 容器關閉時 `@PreDestroy`。在建構子裡用 `@Autowired` 注入的欄位還是 null，所以初始化邏輯要放 `@PostConstruct`。",
+      "difficulty": 2
+    },
+    {
+      "id": "spring-boot-application-annotation",
+      "domain": "spring",
+      "sourceTitle": "Spring Bean 的生命週期；@PostConstruct、@PreDestroy 什麼時候執行；常用 annotation 有哪些",
+      "type": "single",
+      "stem": "`@SpringBootApplication` 等於哪三個 annotation 的組合？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`@Configuration`、`@EnableAutoConfiguration`、`@ComponentScan`"
+        },
+        {
+          "key": "B",
+          "text": "`@Component`、`@Service`、`@Repository`"
+        },
+        {
+          "key": "C",
+          "text": "`@RestController`、`@RequestMapping`、`@ResponseBody`"
+        },
+        {
+          "key": "D",
+          "text": "`@Bean`、`@Autowired`、`@Value`"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "`@ComponentScan` 掃描同一個 package 以下的元件，所以主程式通常放在最上層的 package；`@EnableAutoConfiguration` 依照 classpath 上的依賴自動設定，例如有 spring-boot-starter-web 就啟動內嵌 Tomcat。",
+      "difficulty": 2
+    },
+    {
+      "id": "thread-start-vs-run",
+      "domain": "java_concurrency_jvm",
+      "sourceTitle": "建立執行緒有哪些方式（Thread、Runnable、Callable、執行緒池）；start() 和 run() 的差別",
+      "type": "single",
+      "stem": "`Thread t = new Thread(task);` 之後直接呼叫 `t.run()` 而不是 `t.start()`，會發生什麼事？",
+      "options": [
+        {
+          "key": "A",
+          "text": "不會建立新執行緒，`run()` 只是在目前的執行緒裡當一般方法執行"
+        },
+        {
+          "key": "B",
+          "text": "會建立新執行緒並執行，跟 `start()` 一樣"
+        },
+        {
+          "key": "C",
+          "text": "編譯錯誤"
+        },
+        {
+          "key": "D",
+          "text": "會丟出 `IllegalThreadStateException`"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "`start()` 才會建立新執行緒，再由新執行緒呼叫 `run()`。同一個 Thread 物件呼叫兩次 `start()` 才會丟 `IllegalThreadStateException`。",
+      "difficulty": 1
+    },
+    {
+      "id": "callable-vs-runnable",
+      "domain": "java_concurrency_jvm",
+      "sourceTitle": "建立執行緒有哪些方式（Thread、Runnable、Callable、執行緒池）；start() 和 run() 的差別",
+      "type": "multi",
+      "stem": "`Callable` 和 `Runnable` 相比，哪些是 `Callable` 的特點？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "可以有回傳值"
+        },
+        {
+          "key": "B",
+          "text": "可以拋出 checked exception"
+        },
+        {
+          "key": "C",
+          "text": "交給 `ExecutorService.submit()` 後會拿到 `Future`，用 `get()` 取得結果"
+        },
+        {
+          "key": "D",
+          "text": "可以直接傳給 `new Thread(...)` 執行"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ],
+      "explanation": "`new Thread(...)` 只接受 `Runnable`。`future.get()` 會阻塞直到任務完成，可以帶逾時參數避免等太久。",
+      "difficulty": 2
+    },
+    {
+      "id": "overload-vs-override",
+      "domain": "design_patterns_oop",
+      "sourceTitle": "多載（Overloading）與覆寫（Overriding）的差別；哪些情況不能覆寫",
+      "type": "single",
+      "stem": "以下哪一組「不算」合法的方法多載（Overloading）？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`int add(int a, int b)` 和 `long add(int a, int b)`：只有回傳型別不同"
+        },
+        {
+          "key": "B",
+          "text": "`int add(int a, int b)` 和 `int add(int a, int b, int c)`"
+        },
+        {
+          "key": "C",
+          "text": "`int add(int a, int b)` 和 `double add(double a, double b)`"
+        },
+        {
+          "key": "D",
+          "text": "`void print(String s, int n)` 和 `void print(int n, String s)`"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "多載看的是參數列（數量、型別、順序），只改回傳型別會編譯錯誤，因為呼叫 `add(1, 2)` 時編譯器分不出要用哪一個。",
+      "difficulty": 1
+    },
+    {
+      "id": "override-rules",
+      "domain": "design_patterns_oop",
+      "sourceTitle": "多載（Overloading）與覆寫（Overriding）的差別；哪些情況不能覆寫",
+      "type": "multi",
+      "stem": "關於覆寫（Overriding），哪些敘述正確？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "`final` 方法不能被覆寫"
+        },
+        {
+          "key": "B",
+          "text": "`private` 方法不能被覆寫"
+        },
+        {
+          "key": "C",
+          "text": "子類別覆寫時可以把 `public` 改成 `protected`"
+        },
+        {
+          "key": "D",
+          "text": "子類別寫同名的 `static` 方法是「隱藏」，不是覆寫"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "explanation": "覆寫時存取權限不能更嚴格，`public` 只能維持 `public`。建議加上 `@Override`，方法簽名寫錯時編譯器會直接報錯。",
+      "difficulty": 2
+    },
+    {
+      "id": "delete-truncate-drop",
+      "domain": "database",
+      "sourceTitle": "DELETE、TRUNCATE、DROP 的差別；哪個可以 rollback、哪個會重置自增 id",
+      "type": "single",
+      "stem": "只想刪除 `orders` 表裡 2020 年以前的資料，保留其他資料和表結構，應該用哪個？",
+      "options": [
+        {
+          "key": "A",
+          "text": "`DELETE FROM orders WHERE created_at < '2020-01-01'`"
+        },
+        {
+          "key": "B",
+          "text": "`TRUNCATE TABLE orders`"
+        },
+        {
+          "key": "C",
+          "text": "`DROP TABLE orders`"
+        },
+        {
+          "key": "D",
+          "text": "三個都可以"
+        }
+      ],
+      "answer": [
+        "A"
+      ],
+      "explanation": "只有 `DELETE` 能加 `WHERE`。`TRUNCATE` 清空整張表但保留結構，`DROP` 連表都刪掉。大量刪除建議分批執行，避免長時間鎖表。",
+      "difficulty": 1
+    },
+    {
+      "id": "truncate-characteristics",
+      "domain": "database",
+      "sourceTitle": "DELETE、TRUNCATE、DROP 的差別；哪個可以 rollback、哪個會重置自增 id",
+      "type": "multi",
+      "stem": "關於 `TRUNCATE`，哪些敘述正確？（多選）",
+      "options": [
+        {
+          "key": "A",
+          "text": "會清空整張表，但保留表結構"
+        },
+        {
+          "key": "B",
+          "text": "通常會把自增 id 重置"
+        },
+        {
+          "key": "C",
+          "text": "可以加 `WHERE` 只刪部分資料"
+        },
+        {
+          "key": "D",
+          "text": "大量資料時通常比 `DELETE` 快很多"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ],
+      "explanation": "`TRUNCATE` 不能加 `WHERE`。能不能 rollback 要看資料庫：MySQL 會隱式 commit 不能回復，PostgreSQL 可以在交易中 rollback。",
       "difficulty": 2
     }
   ]
